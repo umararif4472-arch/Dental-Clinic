@@ -1,13 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
+import TeethModel3D from "./TeethModel3D";
 
-// One classic tooth silhouette (44 x 48 box, crown at top, roots at bottom).
-// Upper teeth are flipped so their roots point up into the gum.
-const TOOTH_PATH =
-  "M22 3 C15 0 6 2 4 10 C2 17 5 24 6 31 C7 38 8 46 12 46 C16 46 16 38 22 38 C28 38 28 46 32 46 C36 46 37 38 38 31 C39 24 42 17 40 10 C38 2 29 0 22 3 Z";
-
-const TYPE_INFO = {
+export const TYPE_INFO = {
   central: {
     label: "Central incisor",
     concern:
@@ -48,7 +44,7 @@ const TYPE_INFO = {
 
 // Screen order follows a real dental chart: the patient's right side is on
 // the viewer's left. [fdi, type, display name]
-const UPPER = [
+export const UPPER = [
   [18, "wisdom", "Upper right wisdom tooth"],
   [17, "molar", "Upper right second molar"],
   [16, "molar", "Upper right first molar"],
@@ -67,7 +63,7 @@ const UPPER = [
   [28, "wisdom", "Upper left wisdom tooth"],
 ];
 
-const LOWER = [
+export const LOWER = [
   [48, "wisdom", "Lower right wisdom tooth"],
   [47, "molar", "Lower right second molar"],
   [46, "molar", "Lower right first molar"],
@@ -86,71 +82,16 @@ const LOWER = [
   [38, "wisdom", "Lower left wisdom tooth"],
 ];
 
-const TYPE_SCALE = {
-  central: 0.92,
-  lateral: 0.85,
-  canine: 0.88,
-  premolar: 0.95,
-  molar: 1.12,
-  wisdom: 1.05,
-};
-
-function archPositions(teeth, { cx, cy, rx, ry, from, to, flip }) {
-  return teeth.map(([fdi, type, name], i) => {
-    const theta = ((from + ((to - from) * i) / (teeth.length - 1)) * Math.PI) / 180;
-    const x = cx + rx * Math.cos(theta);
-    const y = cy - ry * Math.sin(theta);
-    const tilt = (Math.cos(theta) * (flip ? -26 : 26)).toFixed(1);
-    return { fdi, type, name, x, y, tilt, flip };
-  });
-}
-
-function Tooth({ tooth, selected, onSelect }) {
-  const s = TYPE_SCALE[tooth.type];
-  const fill = selected ? "#FF7A59" : "#FFFDF8";
-  const stroke = selected ? "#F0603D" : "#16423C";
-  return (
-    <g
-      transform={`translate(${tooth.x.toFixed(1)} ${tooth.y.toFixed(1)}) rotate(${tooth.tilt})`}
-      onClick={() => onSelect(tooth)}
-      onMouseEnter={() => onSelect(tooth)}
-      style={{ cursor: "pointer" }}
-    >
-      <title>{`Tooth ${tooth.fdi} — ${tooth.name}`}</title>
-      <g transform={`scale(${s} ${tooth.flip ? -s : s})`}>
-        <path
-          d={TOOTH_PATH}
-          transform="translate(-22 -24)"
-          fill={fill}
-          stroke={stroke}
-          strokeWidth={selected ? 2.4 : 1.7}
-          strokeLinejoin="round"
-          style={{ transition: "fill 150ms ease" }}
-        />
-      </g>
-      <text
-        y={tooth.flip ? -34 : 40}
-        textAnchor="middle"
-        fontSize="10.5"
-        fontWeight={selected ? 700 : 500}
-        fill={selected ? "#F0603D" : "#7A8A87"}
-      >
-        {tooth.fdi}
-      </text>
-    </g>
-  );
-}
-
 export default function TeethChart() {
-  const upper = archPositions(UPPER, {
-    cx: 320, cy: 118, rx: 258, ry: 88, from: 168, to: 12, flip: true,
-  });
-  const lower = archPositions(LOWER, {
-    cx: 320, cy: 322, rx: 258, ry: 88, from: 192, to: 348, flip: false,
-  });
+  const allTeeth = [...UPPER, ...LOWER].map(([fdi, type, name]) => ({
+    fdi,
+    type,
+    name,
+  }));
 
   const byFdi = (fdi) =>
-    [...upper, ...lower].find((t) => t.fdi === fdi) || upper[7];
+    allTeeth.find((t) => t.fdi === fdi) || allTeeth[7];
+  const selectByFdi = (fdi) => setSelected(byFdi(fdi));
   const [selected, setSelected] = useState(() => byFdi(11));
   const info = TYPE_INFO[selected.type];
 
@@ -175,33 +116,7 @@ export default function TeethChart() {
         <div className="grid lg:grid-cols-5 gap-10 items-start">
           <Reveal className="lg:col-span-3">
             <div className="bg-sage rounded-[2rem] px-2 py-6 md:px-6 border border-primary-600/10">
-              <svg viewBox="0 0 640 440" className="w-full h-auto" role="img" aria-label="Interactive dental chart of 32 teeth">
-                {/* gum bands */}
-                <path
-                  d="M62 118 A258 88 0 0 1 578 118"
-                  fill="none"
-                  stroke="#FFB59F"
-                  strokeWidth="34"
-                  strokeLinecap="round"
-                  opacity="0.45"
-                  transform="translate(0 -14)"
-                />
-                <path
-                  d="M62 322 A258 88 0 0 0 578 322"
-                  fill="none"
-                  stroke="#FFB59F"
-                  strokeWidth="34"
-                  strokeLinecap="round"
-                  opacity="0.45"
-                  transform="translate(0 14)"
-                />
-                {upper.map((t) => (
-                  <Tooth key={t.fdi} tooth={t} selected={selected.fdi === t.fdi} onSelect={setSelected} />
-                ))}
-                {lower.map((t) => (
-                  <Tooth key={t.fdi} tooth={t} selected={selected.fdi === t.fdi} onSelect={setSelected} />
-                ))}
-              </svg>
+              <TeethModel3D selectedFdi={selected.fdi} onSelect={selectByFdi} />
               <p className="text-center text-xs text-slate-500 mt-2">
                 32 permanent teeth · FDI numbering · your right side appears on the left, as in a real dental chart
               </p>
