@@ -4,11 +4,10 @@ import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { UPPER, LOWER } from "./TeethChart";
 
-// --- Tooth outlines (crown at +Y, roots at -Y), drawn in a ~0.7 x 1.18 box ---
+// --- Tooth outlines (crown at +Y, short roots at -Y: roots live inside the
+// gum band, so they only need to suggest a neck, never poke out) ---
 function incisorShape() {
-  // Parallel crown walls and a flat cutting edge at full crown width —
-  // the width lives at the edge, not at the base, so flipped upper
-  // incisors read as incisors instead of teardrops.
+  // Parallel crown walls and a flat cutting edge at full crown width.
   const s = new THREE.Shape();
   s.moveTo(-0.26, 0.02);
   s.quadraticCurveTo(-0.27, 0.24, -0.26, 0.44);
@@ -17,59 +16,59 @@ function incisorShape() {
   s.quadraticCurveTo(0.25, 0.52, 0.26, 0.44);
   s.quadraticCurveTo(0.27, 0.24, 0.26, 0.02);
   s.quadraticCurveTo(0.24, -0.04, 0.15, -0.08);
-  s.quadraticCurveTo(0.1, -0.3, 0.05, -0.52);
-  s.quadraticCurveTo(0, -0.58, -0.05, -0.52);
-  s.quadraticCurveTo(-0.1, -0.3, -0.15, -0.08);
+  s.quadraticCurveTo(0.1, -0.22, 0.05, -0.36);
+  s.quadraticCurveTo(0, -0.41, -0.05, -0.36);
+  s.quadraticCurveTo(-0.1, -0.22, -0.15, -0.08);
   s.quadraticCurveTo(-0.24, -0.04, -0.26, 0.02);
   return s;
 }
 
 function canineShape() {
   const s = new THREE.Shape();
-  s.moveTo(-0.22, 0.28);
-  s.quadraticCurveTo(-0.2, 0.45, -0.08, 0.55);
-  s.quadraticCurveTo(0, 0.64, 0.08, 0.55);
-  s.quadraticCurveTo(0.2, 0.45, 0.22, 0.28);
-  s.quadraticCurveTo(0.2, 0.05, 0.13, -0.05);
-  s.quadraticCurveTo(0.09, -0.32, 0.04, -0.54);
-  s.quadraticCurveTo(0, -0.6, -0.04, -0.54);
-  s.quadraticCurveTo(-0.09, -0.32, -0.13, -0.05);
-  s.quadraticCurveTo(-0.2, 0.05, -0.22, 0.28);
+  s.moveTo(-0.22, 0.26);
+  s.quadraticCurveTo(-0.21, 0.44, -0.07, 0.56);
+  s.quadraticCurveTo(0, 0.65, 0.07, 0.56);
+  s.quadraticCurveTo(0.21, 0.44, 0.22, 0.26);
+  s.quadraticCurveTo(0.2, 0.04, 0.13, -0.05);
+  s.quadraticCurveTo(0.09, -0.24, 0.04, -0.38);
+  s.quadraticCurveTo(0, -0.43, -0.04, -0.38);
+  s.quadraticCurveTo(-0.09, -0.24, -0.13, -0.05);
+  s.quadraticCurveTo(-0.2, 0.04, -0.22, 0.26);
   return s;
 }
 
 function premolarShape() {
   const s = new THREE.Shape();
-  s.moveTo(-0.25, 0.42);
-  s.quadraticCurveTo(-0.24, 0.58, -0.12, 0.6);
-  s.quadraticCurveTo(-0.06, 0.6, 0, 0.46);
-  s.quadraticCurveTo(0.06, 0.6, 0.12, 0.6);
-  s.quadraticCurveTo(0.24, 0.58, 0.25, 0.42);
-  s.quadraticCurveTo(0.23, 0.08, 0.14, -0.04);
-  s.quadraticCurveTo(0.1, -0.32, 0.05, -0.52);
-  s.quadraticCurveTo(0, -0.58, -0.05, -0.52);
-  s.quadraticCurveTo(-0.1, -0.32, -0.14, -0.04);
-  s.quadraticCurveTo(-0.23, 0.08, -0.25, 0.42);
+  s.moveTo(-0.25, 0.4);
+  s.quadraticCurveTo(-0.24, 0.56, -0.12, 0.58);
+  s.quadraticCurveTo(-0.06, 0.58, 0, 0.52);
+  s.quadraticCurveTo(0.06, 0.58, 0.12, 0.58);
+  s.quadraticCurveTo(0.24, 0.56, 0.25, 0.4);
+  s.quadraticCurveTo(0.23, 0.07, 0.14, -0.04);
+  s.quadraticCurveTo(0.1, -0.24, 0.05, -0.37);
+  s.quadraticCurveTo(0, -0.42, -0.05, -0.37);
+  s.quadraticCurveTo(-0.1, -0.24, -0.14, -0.04);
+  s.quadraticCurveTo(-0.23, 0.07, -0.25, 0.4);
   return s;
 }
 
 function molarShape() {
   const s = new THREE.Shape();
-  s.moveTo(-0.33, 0.4);
-  s.quadraticCurveTo(-0.33, 0.58, -0.22, 0.6);
-  s.quadraticCurveTo(-0.16, 0.6, -0.11, 0.48);
-  s.quadraticCurveTo(-0.05, 0.62, 0, 0.5);
-  s.quadraticCurveTo(0.05, 0.62, 0.11, 0.48);
-  s.quadraticCurveTo(0.16, 0.6, 0.22, 0.6);
-  s.quadraticCurveTo(0.33, 0.58, 0.33, 0.4);
-  s.quadraticCurveTo(0.32, 0.08, 0.24, -0.02);
-  s.quadraticCurveTo(0.22, -0.32, 0.18, -0.5);
-  s.quadraticCurveTo(0.16, -0.58, 0.1, -0.5);
-  s.quadraticCurveTo(0.06, -0.36, 0, -0.3);
-  s.quadraticCurveTo(-0.06, -0.36, -0.1, -0.5);
-  s.quadraticCurveTo(-0.16, -0.58, -0.18, -0.5);
-  s.quadraticCurveTo(-0.22, -0.32, -0.24, -0.02);
-  s.quadraticCurveTo(-0.32, 0.08, -0.33, 0.4);
+  s.moveTo(-0.33, 0.38);
+  s.quadraticCurveTo(-0.33, 0.56, -0.22, 0.58);
+  s.quadraticCurveTo(-0.16, 0.58, -0.11, 0.47);
+  s.quadraticCurveTo(-0.05, 0.6, 0, 0.49);
+  s.quadraticCurveTo(0.05, 0.6, 0.11, 0.47);
+  s.quadraticCurveTo(0.16, 0.58, 0.22, 0.58);
+  s.quadraticCurveTo(0.33, 0.56, 0.33, 0.38);
+  s.quadraticCurveTo(0.32, 0.07, 0.24, -0.02);
+  s.quadraticCurveTo(0.22, -0.24, 0.18, -0.36);
+  s.quadraticCurveTo(0.16, -0.42, 0.1, -0.36);
+  s.quadraticCurveTo(0.06, -0.26, 0, -0.21);
+  s.quadraticCurveTo(-0.06, -0.26, -0.1, -0.36);
+  s.quadraticCurveTo(-0.16, -0.42, -0.18, -0.36);
+  s.quadraticCurveTo(-0.22, -0.24, -0.24, -0.02);
+  s.quadraticCurveTo(-0.32, 0.07, -0.33, 0.38);
   return s;
 }
 
@@ -83,7 +82,7 @@ const SHAPES = {
 };
 
 const DEPTH = { central: 0.17, lateral: 0.16, canine: 0.25, premolar: 0.3, molar: 0.42, wisdom: 0.4 };
-const SCALE = { central: 0.9, lateral: 0.83, canine: 0.85, premolar: 0.9, molar: 1.0, wisdom: 0.95 };
+const SCALE = { central: 0.9, lateral: 0.83, canine: 0.85, premolar: 0.9, molar: 0.95, wisdom: 0.87 };
 
 // Small bevel only — big bevels round the anatomy into blobs.
 function useToothGeometries() {
@@ -107,8 +106,9 @@ function useToothGeometries() {
 
 // One shared arch: an ellipse in the XZ plane, front at +Z. The lower arch
 // is a touch smaller, as in a real mouth.
-const ARCH = { rx: 3.0, rz: 2.5 };
-const TOOTH_Y = 0.58; // jaw half-opening: crowns nearly meet, never cross
+const ARCH = { rx: 2.95, rz: 2.75 };
+const TOOTH_Y = 0.66; // jaw half-opening: crowns nearly meet, never cross
+const GUM_Y = 0.98;
 
 function archPoint(thetaDeg, shrink = 1) {
   const t = (thetaDeg * Math.PI) / 180;
@@ -119,12 +119,37 @@ function archPoint(thetaDeg, shrink = 1) {
   };
 }
 
+// Teeth are placed by ARC LENGTH, not equal angle: equal angles crowd the
+// molars into each other at the tight side curves and gap the front teeth.
 function archPositions(teeth, upper) {
   const shrink = upper ? 1 : 0.96;
+  const from = -80;
+  const to = 80;
+  const samples = [];
+  let prev = archPoint(from, shrink);
+  let total = 0;
+  for (let d = from + 1; d <= to; d += 1) {
+    const p = archPoint(d, shrink);
+    total += Math.hypot(p.x - prev.x, p.z - prev.z);
+    samples.push({ deg: d, dist: total });
+    prev = p;
+  }
+  const at = (target) => {
+    for (let i = 0; i < samples.length; i++) {
+      if (samples[i].dist >= target) {
+        const p = archPoint(samples[i].deg, shrink);
+        // Outward normal of the ellipse — the direction the tooth faces.
+        const nx = p.x / (ARCH.rx * ARCH.rx);
+        const nz = p.z / (ARCH.rz * ARCH.rz);
+        return { ...p, rotY: Math.atan2(nx, nz) };
+      }
+    }
+    const p = archPoint(to, shrink);
+    return { ...p, rotY: Math.atan2(p.x / (ARCH.rx ** 2), p.z / (ARCH.rz ** 2)) };
+  };
   return teeth.map(([fdi, type], i) => {
-    const deg = -78 + (156 * i) / (teeth.length - 1);
-    const p = archPoint(deg, shrink);
-    return { fdi, type, x: p.x, z: p.z, theta: p.theta, upper };
+    const p = at((total * i) / (teeth.length - 1));
+    return { fdi, type, x: p.x, z: p.z, rotY: p.rotY, upper };
   });
 }
 
@@ -134,7 +159,7 @@ function ToothMesh({ tooth, geometry, selected, onSelect }) {
   return (
     <group
       position={[tooth.x, tooth.upper ? TOOTH_Y : -TOOTH_Y, tooth.z]}
-      rotation={[0, tooth.theta, 0]}
+      rotation={[0, tooth.rotY, 0]}
     >
       <group rotation={[tooth.upper ? Math.PI : 0, 0, 0]}>
         <mesh
@@ -173,13 +198,13 @@ function Gum({ upper }) {
   const shrink = upper ? 1 : 0.96;
   const { tube, caps } = useMemo(() => {
     const pts = [];
-    for (let d = -86; d <= 86; d += 4) {
+    for (let d = -83; d <= 83; d += 4) {
       const p = archPoint(d, shrink);
       pts.push(new THREE.Vector3(p.x, 0, p.z));
     }
     const curve = new THREE.CatmullRomCurve3(pts);
     return {
-      tube: new THREE.TubeGeometry(curve, 72, 0.3, 18, false),
+      tube: new THREE.TubeGeometry(curve, 72, 0.32, 18, false),
       caps: [pts[0], pts[pts.length - 1]],
     };
   }, [shrink]);
@@ -193,14 +218,38 @@ function Gum({ upper }) {
     />
   );
   return (
-    <group position={[0, upper ? 0.92 : -0.92, 0]} scale={[1, 0.82, 1]}>
+    <group position={[0, upper ? GUM_Y : -GUM_Y, 0]} scale={[1, 0.85, 1]}>
       <mesh geometry={tube}>{mat}</mesh>
       {caps.map((p, i) => (
         <mesh key={i} position={p}>
-          <sphereGeometry args={[0.295, 18, 14]} />
+          <sphereGeometry args={[0.315, 18, 14]} />
           {mat}
         </mesh>
       ))}
+    </group>
+  );
+}
+
+// Mouth interior in three parts, each kept inside the arch: a dark throat
+// backdrop behind the teeth, a gum-pink palate vaulting the upper arch
+// (what you actually see from above), and a tongue in the lower arch.
+// One big ellipsoid was tried first — it ballooned out of the mouth at
+// side and top angles.
+function MouthInterior() {
+  return (
+    <group>
+      <mesh position={[0, 0, 0.85]} scale={[2.1, 0.8, 0.95]}>
+        <sphereGeometry args={[1, 32, 24]} />
+        <meshStandardMaterial color="#77304A" roughness={0.95} />
+      </mesh>
+      <mesh position={[0, 0.58, 0.75]} scale={[2.2, 0.34, 1.45]}>
+        <sphereGeometry args={[1, 32, 24]} />
+        <meshPhysicalMaterial color="#CD7285" roughness={0.55} clearcoat={0.3} clearcoatRoughness={0.5} />
+      </mesh>
+      <mesh position={[0, -0.62, 0.6]} scale={[1.75, 0.42, 1.1]}>
+        <sphereGeometry args={[1, 32, 24]} />
+        <meshPhysicalMaterial color="#C05B74" roughness={0.5} clearcoat={0.4} clearcoatRoughness={0.5} />
+      </mesh>
     </group>
   );
 }
@@ -219,6 +268,7 @@ function Jaw({ selectedFdi, onSelect }) {
   const lower = archPositions(LOWER, false);
   return (
     <group ref={group} scale={fit}>
+      <MouthInterior />
       <Gum upper />
       <Gum upper={false} />
       {upper.map((t) => (
