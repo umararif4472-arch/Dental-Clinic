@@ -4,10 +4,62 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>SmileCare Dental Clinic — Modern Dental Care for Healthy Smiles</title>
+    <meta
+      name="description"
+      content="SmileCare Dental Clinic offers gentle, modern dental care: general dentistry, implants, braces & aligners, root canal treatment, teeth whitening and kids dentistry. Book an appointment online and get your token on WhatsApp."
+    />
+    <link rel="canonical" href="https://smilecare-dental-clinic.web.app/" />
+
+    <!-- Open Graph (WhatsApp / Facebook / LinkedIn shares) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SmileCare Dental Clinic" />
+    <meta property="og:title" content="SmileCare Dental Clinic — Modern Dental Care" />
+    <meta
+      property="og:description"
+      content="Professional, compassionate dental care for healthy and confident smiles. Book online and get your appointment token on WhatsApp."
+    />
+    <meta property="og:url" content="https://smilecare-dental-clinic.web.app/" />
+    <meta
+      property="og:image"
+      content="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=1200&q=80"
+    />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SmileCare Dental Clinic — Modern Dental Care" />
+    <meta
+      name="twitter:description"
+      content="Professional, compassionate dental care for healthy and confident smiles. Book online and get your appointment token on WhatsApp."
+    />
+    <meta
+      name="twitter:image"
+      content="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=1200&q=80"
+    />
+
+    <!-- Structured data: local dental practice -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Dentist",
+      "name": "SmileCare Dental Clinic",
+      "url": "https://smilecare-dental-clinic.web.app/",
+      "description": "Modern dental clinic offering general dentistry, implants, braces and aligners, root canal treatment, teeth whitening and kids dentistry.",
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        "opens": "09:00",
+        "closes": "17:00"
+      }
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      SmileCare Dental Clinic — modern dental care for healthy and confident
+      smiles. Please enable JavaScript to book an appointment online.
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
