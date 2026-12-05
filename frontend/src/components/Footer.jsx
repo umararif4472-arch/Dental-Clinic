@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import SmileArc from "./SmileArc";
+import { CLINIC } from "../config/clinic";
 
 export default function Footer() {
   return (
@@ -21,11 +22,11 @@ export default function Footer() {
             Contact
           </h4>
           <p className="text-sm text-primary-100/65 leading-loose">
-            Phone: [Placeholder]
+            Phone: {CLINIC.phoneDisplay}
             <br />
-            Email: [Placeholder]
+            Email: {CLINIC.email}
             <br />
-            Address: [Placeholder]
+            Address: {CLINIC.address}
           </p>
         </div>
         <div>
@@ -33,9 +34,9 @@ export default function Footer() {
             Hours
           </h4>
           <p className="text-sm text-primary-100/65 leading-loose">
-            Mon–Sat: 9:00 AM – 5:00 PM
+            {CLINIC.hours}
             <br />
-            Sunday: Closed
+            {CLINIC.hoursNote}
           </p>
         </div>
       </div>

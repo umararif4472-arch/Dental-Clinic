@@ -1,5 +1,6 @@
 import Hero from "../components/Hero";
 import TrustHighlights from "../components/TrustHighlights";
+import TeethChart from "../components/TeethChart";
 import ServicesPreview from "../components/ServicesPreview";
 import SEO from "../components/SEO";
 
@@ -12,6 +13,7 @@ export default function Home() {
       />
       <Hero />
       <TrustHighlights />
+      <TeethChart />
       <ServicesPreview />
     </>
   );
