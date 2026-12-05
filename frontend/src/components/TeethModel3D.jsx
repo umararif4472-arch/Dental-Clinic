@@ -1,21 +1,26 @@
 import { Suspense, useMemo, useRef, useState, Component } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { UPPER, LOWER } from "./TeethChart";
 
-// --- Tooth outlines (crown at +Y, roots at -Y), drawn in a ~1 x 1.15 box ---
+// --- Tooth outlines (crown at +Y, roots at -Y), drawn in a ~0.7 x 1.18 box ---
 function incisorShape() {
+  // Parallel crown walls and a flat cutting edge at full crown width —
+  // the width lives at the edge, not at the base, so flipped upper
+  // incisors read as incisors instead of teardrops.
   const s = new THREE.Shape();
-  s.moveTo(-0.26, 0.3);
-  s.quadraticCurveTo(-0.27, 0.55, -0.12, 0.57);
-  s.quadraticCurveTo(0, 0.6, 0.12, 0.57);
-  s.quadraticCurveTo(0.27, 0.55, 0.26, 0.3);
-  s.quadraticCurveTo(0.24, 0.05, 0.15, -0.05);
+  s.moveTo(-0.26, 0.02);
+  s.quadraticCurveTo(-0.27, 0.24, -0.26, 0.44);
+  s.quadraticCurveTo(-0.25, 0.52, -0.17, 0.54);
+  s.quadraticCurveTo(0, 0.57, 0.17, 0.54);
+  s.quadraticCurveTo(0.25, 0.52, 0.26, 0.44);
+  s.quadraticCurveTo(0.27, 0.24, 0.26, 0.02);
+  s.quadraticCurveTo(0.24, -0.04, 0.15, -0.08);
   s.quadraticCurveTo(0.1, -0.3, 0.05, -0.52);
   s.quadraticCurveTo(0, -0.58, -0.05, -0.52);
-  s.quadraticCurveTo(-0.1, -0.3, -0.15, -0.05);
-  s.quadraticCurveTo(-0.24, 0.05, -0.26, 0.3);
+  s.quadraticCurveTo(-0.1, -0.3, -0.15, -0.08);
+  s.quadraticCurveTo(-0.24, -0.04, -0.26, 0.02);
   return s;
 }
 
@@ -77,9 +82,10 @@ const SHAPES = {
   wisdom: molarShape,
 };
 
-const DEPTH = { central: 0.16, lateral: 0.15, canine: 0.24, premolar: 0.28, molar: 0.4, wisdom: 0.38 };
-const SCALE = { central: 0.88, lateral: 0.81, canine: 0.83, premolar: 0.88, molar: 0.99, wisdom: 0.94 };
+const DEPTH = { central: 0.17, lateral: 0.16, canine: 0.25, premolar: 0.3, molar: 0.42, wisdom: 0.4 };
+const SCALE = { central: 0.9, lateral: 0.83, canine: 0.85, premolar: 0.9, molar: 1.0, wisdom: 0.95 };
 
+// Small bevel only — big bevels round the anatomy into blobs.
 function useToothGeometries() {
   return useMemo(() => {
     const out = {};
@@ -87,8 +93,8 @@ function useToothGeometries() {
       const g = new THREE.ExtrudeGeometry(make(), {
         depth: DEPTH[type],
         bevelEnabled: true,
-        bevelThickness: 0.05,
-        bevelSize: 0.04,
+        bevelThickness: 0.028,
+        bevelSize: 0.022,
         bevelSegments: 3,
         curveSegments: 12,
       });
@@ -99,20 +105,37 @@ function useToothGeometries() {
   }, []);
 }
 
+// One shared arch: an ellipse in the XZ plane, front at +Z. The lower arch
+// is a touch smaller, as in a real mouth.
+const ARCH = { rx: 3.0, rz: 2.5 };
+const TOOTH_Y = 0.58; // jaw half-opening: crowns nearly meet, never cross
+
+function archPoint(thetaDeg, shrink = 1) {
+  const t = (thetaDeg * Math.PI) / 180;
+  return {
+    x: ARCH.rx * shrink * Math.sin(t),
+    z: ARCH.rz * shrink * Math.cos(t),
+    theta: t,
+  };
+}
+
 function archPositions(teeth, upper) {
+  const shrink = upper ? 1 : 0.96;
   return teeth.map(([fdi, type], i) => {
-    const theta = (-78 + (156 * i) / (teeth.length - 1)) * (Math.PI / 180);
-    const x = 3.0 * Math.sin(theta);
-    const z = 2.5 * Math.cos(theta) + (upper ? 0.12 : -0.12);
-    return { fdi, type, x, z, theta, upper };
+    const deg = -78 + (156 * i) / (teeth.length - 1);
+    const p = archPoint(deg, shrink);
+    return { fdi, type, x: p.x, z: p.z, theta: p.theta, upper };
   });
 }
 
 function ToothMesh({ tooth, geometry, selected, onSelect }) {
   const [hovered, setHovered] = useState(false);
-  const s = SCALE[tooth.type];
+  const s = SCALE[tooth.type] * (tooth.upper ? 1 : 0.92);
   return (
-    <group position={[tooth.x, tooth.upper ? 0.14 : -0.14, tooth.z]} rotation={[0, tooth.theta, 0]}>
+    <group
+      position={[tooth.x, tooth.upper ? TOOTH_Y : -TOOTH_Y, tooth.z]}
+      rotation={[0, tooth.theta, 0]}
+    >
       <group rotation={[tooth.upper ? Math.PI : 0, 0, 0]}>
         <mesh
           geometry={geometry}
@@ -129,14 +152,14 @@ function ToothMesh({ tooth, geometry, selected, onSelect }) {
           }}
         >
           <meshPhysicalMaterial
-            color={selected ? "#FF7A59" : hovered ? "#FFE0D5" : "#FFFFFF"}
-            roughness={0.14}
-            clearcoat={1}
-            clearcoatRoughness={0.22}
+            color={selected ? "#FF7A59" : hovered ? "#FFE3D6" : "#F6F1E7"}
+            roughness={0.27}
+            clearcoat={0.65}
+            clearcoatRoughness={0.28}
             metalness={0}
             emissive={selected ? "#F0603D" : "#000000"}
-            emissiveIntensity={selected ? 0.3 : 0}
-            envMapIntensity={1.1}
+            emissiveIntensity={selected ? 0.32 : 0}
+            envMapIntensity={0.9}
           />
         </mesh>
       </group>
@@ -144,36 +167,40 @@ function ToothMesh({ tooth, geometry, selected, onSelect }) {
   );
 }
 
+// Gum: a plump tube swept along the SAME ellipse the teeth sit on, so the
+// band follows the arch exactly and the tooth necks disappear into it.
 function Gum({ upper }) {
-  const arc = Math.PI * 0.95;
-  const geo = useMemo(
-    () => new THREE.TorusGeometry(2.7, 0.22, 20, 80, arc),
-    [arc]
+  const shrink = upper ? 1 : 0.96;
+  const { tube, caps } = useMemo(() => {
+    const pts = [];
+    for (let d = -86; d <= 86; d += 4) {
+      const p = archPoint(d, shrink);
+      pts.push(new THREE.Vector3(p.x, 0, p.z));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    return {
+      tube: new THREE.TubeGeometry(curve, 72, 0.3, 18, false),
+      caps: [pts[0], pts[pts.length - 1]],
+    };
+  }, [shrink]);
+  const mat = (
+    <meshPhysicalMaterial
+      color="#D67B8C"
+      roughness={0.42}
+      clearcoat={0.35}
+      clearcoatRoughness={0.5}
+      envMapIntensity={0.55}
+    />
   );
-  // Outer group centres the arc on the front (+Z); inner group lays the
-  // torus flat into the XZ plane. Nested groups keep the order explicit.
   return (
-    <group position={[0, upper ? 0.78 : -0.78, upper ? 0.12 : -0.12]} rotation={[0, Math.PI / 2 - arc / 2, 0]}>
-      <group rotation={[Math.PI / 2, 0, 0]} scale={[1, 1, 0.92]}>
-        <mesh geometry={geo}>
-          <meshPhysicalMaterial
-            color="#D97789"
-            roughness={0.35}
-            clearcoat={0.6}
-            clearcoatRoughness={0.4}
-            envMapIntensity={0.7}
-          />
+    <group position={[0, upper ? 0.92 : -0.92, 0]} scale={[1, 0.82, 1]}>
+      <mesh geometry={tube}>{mat}</mesh>
+      {caps.map((p, i) => (
+        <mesh key={i} position={p}>
+          <sphereGeometry args={[0.295, 18, 14]} />
+          {mat}
         </mesh>
-        {/* round caps over the torus ends */}
-        <mesh position={[2.7, 0, 0]}>
-          <sphereGeometry args={[0.22, 20, 16]} />
-          <meshPhysicalMaterial color="#D97789" roughness={0.35} clearcoat={0.6} clearcoatRoughness={0.4} />
-        </mesh>
-        <mesh position={[-2.66, 0.42, 0]}>
-          <sphereGeometry args={[0.22, 20, 16]} />
-          <meshPhysicalMaterial color="#D97789" roughness={0.35} clearcoat={0.6} clearcoatRoughness={0.4} />
-        </mesh>
-      </group>
+      ))}
     </group>
   );
 }
@@ -181,13 +208,17 @@ function Gum({ upper }) {
 function Jaw({ selectedFdi, onSelect }) {
   const geos = useToothGeometries();
   const group = useRef();
+  const viewport = useThree((s) => s.viewport);
+  // Fit the whole jaw inside the frame at any aspect: the model is ~7.4
+  // units wide including gum caps; shrink it on narrow (portrait) screens.
+  const fit = Math.min(1.05, viewport.width / 7.0);
   useFrame(({ clock }) => {
     if (group.current) group.current.rotation.y = Math.sin(clock.elapsedTime * 0.3) * 0.16;
   });
   const upper = archPositions(UPPER, true);
   const lower = archPositions(LOWER, false);
   return (
-    <group ref={group} scale={0.9}>
+    <group ref={group} scale={fit}>
       <Gum upper />
       <Gum upper={false} />
       {upper.map((t) => (
@@ -242,22 +273,22 @@ export default function TeethModel3D({ selectedFdi, onSelect }) {
         </div>
       }
     >
-      <div className="h-[420px] md:h-[520px] touch-none select-none">
+      <div className="h-[400px] md:h-[460px] touch-none select-none">
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0, 0.6, 6.4], fov: 36 }}
-          gl={{ antialias: true, toneMappingExposure: 1.4 }}
+          camera={{ position: [0, 0.45, 7.4], fov: 34 }}
+          gl={{ antialias: true, toneMappingExposure: 1.12 }}
         >
-          <ambientLight intensity={0.6} />
-          <directionalLight position={[5, 8, 5]} intensity={1.4} />
-          <directionalLight position={[-6, 3, -3]} intensity={0.5} />
-          <directionalLight position={[0, 1, 8]} intensity={1.1} />
+          <ambientLight intensity={0.55} />
+          <directionalLight position={[5, 8, 5]} intensity={1.25} />
+          <directionalLight position={[-6, 3, -3]} intensity={0.45} />
+          <directionalLight position={[0, 1, 8]} intensity={0.9} />
           <Suspense fallback={null}>
             <Jaw selectedFdi={selectedFdi} onSelect={onSelect} />
             <Environment resolution={256} frames={1}>
-              <Lightformer intensity={2.5} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[8, 8, 1]} />
-              <Lightformer intensity={1.5} position={[-5, 1, 4]} scale={[6, 2, 1]} />
-              <Lightformer intensity={1.2} position={[5, 0, 4]} scale={[6, 2, 1]} />
+              <Lightformer intensity={2.2} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[8, 8, 1]} />
+              <Lightformer intensity={1.3} position={[-5, 1, 4]} scale={[6, 2, 1]} />
+              <Lightformer intensity={1.1} position={[5, 0, 4]} scale={[6, 2, 1]} />
             </Environment>
           </Suspense>
           <OrbitControls
