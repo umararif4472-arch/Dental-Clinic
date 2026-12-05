@@ -8,6 +8,7 @@ import { UPPER, LOWER } from "./TeethChart";
 // gum band, so they only need to suggest a neck, never poke out) ---
 function incisorShape() {
   // Parallel crown walls and a flat cutting edge at full crown width.
+  // Roots are stubs — they live inside the gum band.
   const s = new THREE.Shape();
   s.moveTo(-0.26, 0.02);
   s.quadraticCurveTo(-0.27, 0.24, -0.26, 0.44);
@@ -16,9 +17,9 @@ function incisorShape() {
   s.quadraticCurveTo(0.25, 0.52, 0.26, 0.44);
   s.quadraticCurveTo(0.27, 0.24, 0.26, 0.02);
   s.quadraticCurveTo(0.24, -0.04, 0.15, -0.08);
-  s.quadraticCurveTo(0.1, -0.22, 0.05, -0.36);
-  s.quadraticCurveTo(0, -0.41, -0.05, -0.36);
-  s.quadraticCurveTo(-0.1, -0.22, -0.15, -0.08);
+  s.quadraticCurveTo(0.1, -0.17, 0.05, -0.27);
+  s.quadraticCurveTo(0, -0.31, -0.05, -0.27);
+  s.quadraticCurveTo(-0.1, -0.17, -0.15, -0.08);
   s.quadraticCurveTo(-0.24, -0.04, -0.26, 0.02);
   return s;
 }
@@ -30,9 +31,9 @@ function canineShape() {
   s.quadraticCurveTo(0, 0.65, 0.07, 0.56);
   s.quadraticCurveTo(0.21, 0.44, 0.22, 0.26);
   s.quadraticCurveTo(0.2, 0.04, 0.13, -0.05);
-  s.quadraticCurveTo(0.09, -0.24, 0.04, -0.38);
-  s.quadraticCurveTo(0, -0.43, -0.04, -0.38);
-  s.quadraticCurveTo(-0.09, -0.24, -0.13, -0.05);
+  s.quadraticCurveTo(0.09, -0.18, 0.04, -0.28);
+  s.quadraticCurveTo(0, -0.32, -0.04, -0.28);
+  s.quadraticCurveTo(-0.09, -0.18, -0.13, -0.05);
   s.quadraticCurveTo(-0.2, 0.04, -0.22, 0.26);
   return s;
 }
@@ -40,14 +41,14 @@ function canineShape() {
 function premolarShape() {
   const s = new THREE.Shape();
   s.moveTo(-0.25, 0.4);
-  s.quadraticCurveTo(-0.24, 0.56, -0.12, 0.58);
-  s.quadraticCurveTo(-0.06, 0.58, 0, 0.52);
-  s.quadraticCurveTo(0.06, 0.58, 0.12, 0.58);
+  s.quadraticCurveTo(-0.24, 0.56, -0.12, 0.575);
+  s.quadraticCurveTo(-0.06, 0.575, 0, 0.545);
+  s.quadraticCurveTo(0.06, 0.575, 0.12, 0.575);
   s.quadraticCurveTo(0.24, 0.56, 0.25, 0.4);
   s.quadraticCurveTo(0.23, 0.07, 0.14, -0.04);
-  s.quadraticCurveTo(0.1, -0.24, 0.05, -0.37);
-  s.quadraticCurveTo(0, -0.42, -0.05, -0.37);
-  s.quadraticCurveTo(-0.1, -0.24, -0.14, -0.04);
+  s.quadraticCurveTo(0.1, -0.18, 0.05, -0.28);
+  s.quadraticCurveTo(0, -0.31, -0.05, -0.28);
+  s.quadraticCurveTo(-0.1, -0.18, -0.14, -0.04);
   s.quadraticCurveTo(-0.23, 0.07, -0.25, 0.4);
   return s;
 }
@@ -62,12 +63,12 @@ function molarShape() {
   s.quadraticCurveTo(0.16, 0.58, 0.22, 0.58);
   s.quadraticCurveTo(0.33, 0.56, 0.33, 0.38);
   s.quadraticCurveTo(0.32, 0.07, 0.24, -0.02);
-  s.quadraticCurveTo(0.22, -0.24, 0.18, -0.36);
-  s.quadraticCurveTo(0.16, -0.42, 0.1, -0.36);
-  s.quadraticCurveTo(0.06, -0.26, 0, -0.21);
-  s.quadraticCurveTo(-0.06, -0.26, -0.1, -0.36);
-  s.quadraticCurveTo(-0.16, -0.42, -0.18, -0.36);
-  s.quadraticCurveTo(-0.22, -0.24, -0.24, -0.02);
+  s.quadraticCurveTo(0.22, -0.18, 0.18, -0.27);
+  s.quadraticCurveTo(0.16, -0.31, 0.1, -0.27);
+  s.quadraticCurveTo(0.06, -0.19, 0, -0.16);
+  s.quadraticCurveTo(-0.06, -0.19, -0.1, -0.27);
+  s.quadraticCurveTo(-0.16, -0.31, -0.18, -0.27);
+  s.quadraticCurveTo(-0.22, -0.18, -0.24, -0.02);
   s.quadraticCurveTo(-0.32, 0.07, -0.33, 0.38);
   return s;
 }
@@ -81,8 +82,8 @@ const SHAPES = {
   wisdom: molarShape,
 };
 
-const DEPTH = { central: 0.17, lateral: 0.16, canine: 0.25, premolar: 0.3, molar: 0.42, wisdom: 0.4 };
-const SCALE = { central: 0.9, lateral: 0.83, canine: 0.85, premolar: 0.9, molar: 0.95, wisdom: 0.87 };
+const DEPTH = { central: 0.17, lateral: 0.16, canine: 0.25, premolar: 0.32, molar: 0.5, wisdom: 0.46 };
+const SCALE = { central: 0.9, lateral: 0.83, canine: 0.85, premolar: 0.9, molar: 0.97, wisdom: 0.87 };
 
 // Small bevel only — big bevels round the anatomy into blobs.
 function useToothGeometries() {
@@ -107,45 +108,50 @@ function useToothGeometries() {
 // One shared arch: an ellipse in the XZ plane, front at +Z. The lower arch
 // is a touch smaller, as in a real mouth.
 const ARCH = { rx: 2.95, rz: 2.75 };
-const TOOTH_Y = 0.66; // jaw half-opening: crowns nearly meet, never cross
+const TOOTH_Y = 0.62; // jaw half-opening: crowns nearly meet, never cross
 const GUM_Y = 0.98;
 
 function archPoint(thetaDeg, shrink = 1) {
+  // Superellipse, not a plain ellipse: exponent 0.78 flattens the front
+  // slightly and straightens the sides, so the back teeth face more
+  // forward instead of turning edge-on into thin slivers.
   const t = (thetaDeg * Math.PI) / 180;
+  const s = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.78);
   return {
-    x: ARCH.rx * shrink * Math.sin(t),
-    z: ARCH.rz * shrink * Math.cos(t),
+    x: ARCH.rx * shrink * s(Math.sin(t)),
+    z: ARCH.rz * shrink * s(Math.cos(t)),
     theta: t,
   };
 }
 
 // Teeth are placed by ARC LENGTH, not equal angle: equal angles crowd the
 // molars into each other at the tight side curves and gap the front teeth.
+// Facing comes from the sampled tangent, so it stays correct on the
+// superellipse too.
 function archPositions(teeth, upper) {
   const shrink = upper ? 1 : 0.96;
   const from = -80;
   const to = 80;
-  const samples = [];
-  let prev = archPoint(from, shrink);
-  let total = 0;
-  for (let d = from + 1; d <= to; d += 1) {
-    const p = archPoint(d, shrink);
-    total += Math.hypot(p.x - prev.x, p.z - prev.z);
-    samples.push({ deg: d, dist: total });
-    prev = p;
+  const pts = [];
+  for (let d = from; d <= to; d += 0.5) pts.push(archPoint(d, shrink));
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) {
+    cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
   }
+  const total = cum[cum.length - 1];
   const at = (target) => {
-    for (let i = 0; i < samples.length; i++) {
-      if (samples[i].dist >= target) {
-        const p = archPoint(samples[i].deg, shrink);
-        // Outward normal of the ellipse — the direction the tooth faces.
-        const nx = p.x / (ARCH.rx * ARCH.rx);
-        const nz = p.z / (ARCH.rz * ARCH.rz);
-        return { ...p, rotY: Math.atan2(nx, nz) };
-      }
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] < target) i++;
+    const p = pts[i];
+    const a = pts[Math.max(0, i - 2)];
+    const b = pts[Math.min(pts.length - 1, i + 2)];
+    let nx = b.z - a.z;
+    let nz = -(b.x - a.x);
+    if (nx * p.x + nz * p.z < 0) {
+      nx = -nx;
+      nz = -nz;
     }
-    const p = archPoint(to, shrink);
-    return { ...p, rotY: Math.atan2(p.x / (ARCH.rx ** 2), p.z / (ARCH.rz ** 2)) };
+    return { ...p, rotY: Math.atan2(nx, nz) };
   };
   return teeth.map(([fdi, type], i) => {
     const p = at((total * i) / (teeth.length - 1));
