@@ -8,5 +8,10 @@ body {
 }
 
 h1, h2, h3 {
-  @apply font-heading text-primary-700;
+  @apply font-heading;
+}
+
+::selection {
+  background: #ff7a59;
+  color: #fff;
 }

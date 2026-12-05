@@ -9,19 +9,33 @@ const highlights = [
 
 export default function TrustHighlights() {
   return (
-    <section className="bg-sage py-20">
+    <section className="bg-ivory py-24">
       <div className="max-w-6xl mx-auto px-4">
-        <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
+        <Reveal className="mb-14 max-w-xl">
+          <p className="flex items-center gap-3 text-coral-600 text-[0.72rem] font-semibold tracking-[0.32em] uppercase mb-4">
+            <span className="inline-block w-10 h-px bg-coral-500/70" />
+            Why SmileCare
+          </p>
+          <h2 className="text-4xl md:text-[2.75rem] font-heading font-medium leading-[1.08] tracking-tight text-primary-700">
+            Care that puts you at ease
+          </h2>
+        </Reveal>
+
+        <div className="grid sm:grid-cols-2 md:grid-cols-4">
           {highlights.map((item, i) => (
             <Reveal key={item.title} delay={i * 100}>
-              <div className="bg-ivory rounded-2xl p-7 border border-primary-600/5 hover:border-coral-400/50 hover:-translate-y-1 transition-all duration-300">
-                <span className="text-coral-500 font-heading text-2xl font-semibold">
+              <div
+                className={`px-7 py-2 ${
+                  i > 0 ? "md:border-l md:border-primary-600/10" : "md:pl-0"
+                }`}
+              >
+                <span className="font-heading italic text-coral-500 text-xl">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="font-heading font-semibold text-lg mt-3 mb-2 text-primary-700">
+                <h3 className="font-heading font-semibold text-lg mt-4 mb-2 text-primary-700 leading-snug">
                   {item.title}
                 </h3>
-                <p className="text-sm text-slate-600">{item.desc}</p>
+                <p className="text-sm leading-relaxed text-slate-600">{item.desc}</p>
               </div>
             </Reveal>
           ))}
