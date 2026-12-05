@@ -148,3 +148,14 @@ REST_FRAMEWORK = {
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+# --- Clinic / WhatsApp integration -------------------------------------------
+# Clinic WhatsApp number (international or local format) that receives
+# booking alerts. Set CLINIC_WHATSAPP_NUMBER in the environment / .env.
+CLINIC_WHATSAPP_NUMBER = config('CLINIC_WHATSAPP_NUMBER', default='')
+# Public base URL of this backend, used to build doctor confirmation links.
+SITE_BASE_URL = config('SITE_BASE_URL', default='http://127.0.0.1:8000')
+# Optional Meta WhatsApp Cloud API credentials. When both are set, booking
+# messages are sent automatically; when empty, the site uses free wa.me
+# tap-to-send links instead. No code change is needed to switch.
+WHATSAPP_CLOUD_TOKEN = config('WHATSAPP_CLOUD_TOKEN', default='')
+WHATSAPP_PHONE_NUMBER_ID = config('WHATSAPP_PHONE_NUMBER_ID', default='')
